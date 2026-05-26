@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="uz"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>NAV-SYNC Tactical Command Center</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary-fixed-dim": "#00dce3",
+                        "primary-container": "#00f7ff",
+                        "tertiary-container": "#ffd6ce",
+                        "surface-container-high": "#2a2a2a",
+                        "on-primary": "#003739",
+                        "on-primary-fixed-variant": "#004f52",
+                        "on-primary-fixed": "#002021",
+                        "surface-container-lowest": "#0e0e0e",
+                        "outline": "#849494",
+                        "surface-variant": "#353534",
+                        "secondary-container": "#ffaa00",
+                        "surface-tint": "#00dce3",
+                        "on-error": "#690005",
+                        "primary": "#efffff",
+                        "on-tertiary-fixed-variant": "#8d1500",
+                        "on-tertiary": "#640c00",
+                        "on-secondary-container": "#694300",
+                        "background": "#131313",
+                        "outline-variant": "#3a4a4a",
+                        "tertiary-fixed-dim": "#ffb4a5",
+                        "tertiary-fixed": "#ffdad3",
+                        "surface-container-low": "#1c1b1b",
+                        "surface": "#131313",
+                        "on-surface-variant": "#b9caca",
+                        "on-error-container": "#ffdad6",
+                        "inverse-primary": "#00696d",
+                        "error": "#ffb4ab",
+                        "on-tertiary-container": "#c02000",
+                        "on-secondary-fixed": "#291800",
+                        "surface-container-highest": "#353534",
+                        "surface-container": "#201f1f",
+                        "on-tertiary-fixed": "#3e0500",
+                        "surface-bright": "#3a3939",
+                        "inverse-on-surface": "#313030",
+                        "inverse-surface": "#e5e2e1",
+                        "on-surface": "#e5e2e1",
+                        "secondary": "#ffcf90",
+                        "primary-fixed": "#54f8ff",
+                        "on-secondary-fixed-variant": "#633f00",
+                        "on-primary-container": "#006d71",
+                        "error-container": "#93000a",
+                        "secondary-fixed-dim": "#ffb952",
+                        "surface-dim": "#131313",
+                        "secondary-fixed": "#ffddb4",
+                        "on-secondary": "#452b00",
+                        "tertiary": "#fffaff",
+                        "on-background": "#e5e2e1"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "sm": "8px",
+                        "margin": "20px",
+                        "base": "4px",
+                        "md": "16px",
+                        "gutter": "16px",
+                        "xs": "4px",
+                        "xl": "40px",
+                        "lg": "24px"
+                    },
+                    "fontFamily": {
+                        "label-caps": ["JetBrains Mono"],
+                        "headline-md": ["Epilogue"],
+                        "headline-lg": ["Epilogue"],
+                        "data-label": ["JetBrains Mono"],
+                        "data-display": ["JetBrains Mono"],
+                        "body-lg": ["Epilogue"]
+                    },
+                    "fontSize": {
+                        "label-caps": ["10px", {"lineHeight": "12px", "letterSpacing": "0.1em", "fontWeight": "700"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "data-label": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+                        "data-display": ["28px", {"lineHeight": "32px", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { background-color: #0a0a0a; color: #e5e2e1; overflow: hidden; height: 100vh; width: 100vw; -webkit-font-smoothing: antialiased; }
+        .grid-pattern {
+            background-image: linear-gradient(#1a1a1a 1px, transparent 1px), linear-gradient(90deg, #1a1a1a 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        .scanning-line {
+            width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, #00dce3, transparent);
+            position: absolute; top: -2px;
+            animation: scan 4s linear infinite; opacity: 0.3; pointer-events: none;
+        }
+        @keyframes scan { 0% { top: 0%; } 100% { top: 100%; } }
+        .radar-sweep {
+            background: conic-gradient(from 0deg at 50% 50%, rgba(0, 220, 227, 0.15) 0deg, transparent 90deg);
+            animation: sweep 4s linear infinite;
+        }
+        @keyframes sweep { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .glow-cyan { filter: drop-shadow(0 0 8px rgba(0, 220, 227, 0.6)); }
+        .glow-amber { filter: drop-shadow(0 0 12px rgba(255, 170, 0, 0.8)); }
+        .pulse-alert { animation: pulse-red 1.5s ease-in-out infinite; }
+        @keyframes pulse-red { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.7; transform: scale(0.98); } }
+        .lang-active { color: #00f7ff; text-decoration: underline; text-underline-offset: 4px; }
+        .screen-container { transition: opacity 0.3s ease-in-out, transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .screen-hidden { opacity: 0; pointer-events: none; transform: scale(0.98); position: absolute; top: 0; left: 0; right: 0; bottom: 0; visibility: hidden; }
+        .screen-visible { opacity: 1; transform: scale(1); visibility: visible; }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #3a4a4a; border-radius: 2px; }
+        .modal-enter { animation: modal-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+        @keyframes modal-in { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    </style>
+<link href="#" rel="manifest"/><meta content="yes" name="mobile-web-app-capable"/><meta content="yes" name="apple-mobile-web-app-capable"/><meta content="NAV-SYNC" name="application-name"/><meta content="NAV-SYNC" name="apple-mobile-web-app-title"/><meta content="#131313" name="theme-color"/><meta content="#131313" name="msapplication-navbutton-color"/><meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/></head>
+<body class="flex flex-col font-body-lg">
+<div class="fixed inset-0 grid-pattern z-0"></div>
+<div class="scanning-line z-50"></div>
+<!-- GLOBAL HEADER -->
+<header class="fixed top-0 w-full z-[60] bg-background/80 backdrop-blur-xl border-b border-outline-variant flex justify-between items-center px-margin py-sm">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary-fixed-dim" data-icon="gps_fixed">gps_fixed</span>
+<h1 class="font-headline-md text-[18px] text-primary-fixed-dim uppercase tracking-tighter" data-t="app_title">NAV-SYNC: FAOL</h1>
+</div>
+<div class="flex items-center gap-md">
+<div class="flex items-center gap-xs font-label-caps text-label-caps text-on-surface-variant">
+<button class="lang-btn px-1 transition-colors hover:text-primary-fixed-dim lang-active" data-lang="UZ">UZ</button>
+<span class="opacity-30">|</span>
+<button class="lang-btn px-1 transition-colors hover:text-primary-fixed-dim" data-lang="RU">RU</button>
+<span class="opacity-30">|</span>
+<button class="lang-btn px-1 transition-colors hover:text-primary-fixed-dim" data-lang="EN">EN</button>
+</div>
+<span class="material-symbols-outlined text-primary-fixed-dim" data-icon="settings_input_antenna">settings_input_antenna</span>
+</div>
+</header>
+<main class="relative z-20 flex-1 flex flex-col pt-16 pb-16 overflow-hidden">
+<!-- SCREEN 1: DRIVE (HUD) -->
+<section class="screen-container screen-visible flex-1 flex flex-col px-margin overflow-y-auto" id="screen-drive">
+<div class="mt-md w-full flex justify-center">
+<div class="bg-secondary-container/20 border border-secondary-container p-sm flex items-center gap-md glow-amber pulse-alert">
+<div class="flex items-center gap-xs">
+<span class="material-symbols-outlined text-secondary-container" data-icon="warning" style="font-variation-settings: 'FILL' 1;">warning</span>
+<span class="font-label-caps text-label-caps text-secondary-container" data-t="radar_detected">RADAR ANIQLANDI</span>
+</div>
+<div class="h-4 w-px bg-secondary-container/40"></div>
+<div class="flex items-center gap-xs">
+<span class="material-symbols-outlined text-secondary-container" data-icon="nest_cam_outdoor">nest_cam_outdoor</span>
+<span class="font-data-display text-secondary-container text-[18px]">500m</span>
+</div>
+</div>
+</div>
+<div class="flex-1 flex flex-col items-center justify-center relative min-h-[300px]">
+<div class="absolute w-72 h-72 border border-outline-variant/30 rounded-full flex items-center justify-center">
+<div class="absolute inset-0 radar-sweep rounded-full"></div>
+<div class="w-64 h-64 border border-outline-variant/50 rounded-full"></div>
+<div class="w-56 h-56 border-2 border-primary-fixed-dim/20 rounded-full"></div>
+</div>
+<div class="relative flex flex-col items-center text-center">
+<span class="font-label-caps text-label-caps text-on-surface-variant mb-xs" data-t="velocity">TEZLIK / KMH</span>
+<span class="font-data-display text-[84px] leading-none text-primary-fixed-dim glow-cyan transition-colors duration-500" id="current-speed">85</span>
+<div class="mt-md bg-surface-container-lowest border-2 border-secondary-container w-16 h-16 rounded-full flex flex-col items-center justify-center glow-amber">
+<span class="text-[10px] font-label-caps leading-none text-on-surface-variant" data-t="limit">CHEKLOV</span>
+<span class="font-data-display text-headline-md text-on-surface">70</span>
+</div>
+</div>
+<div class="absolute bottom-4 w-full flex justify-between px-md">
+<div class="flex flex-col">
+<span class="font-label-caps text-[8px] text-on-surface-variant" data-t="bearing_label">YO'NALISH</span>
+<span class="font-data-label text-primary" id="bearing-val">NW 315°</span>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-label-caps text-[8px] text-on-surface-variant" data-t="altitude_label">BALANDLIK</span>
+<span class="font-data-label text-primary" id="altitude-val">142M MSL</span>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-4 gap-gutter mb-sm mt-auto">
+<div class="col-span-3 bg-surface-container-low border border-outline-variant rounded-lg overflow-hidden h-32 relative">
+<img alt="Tactical Map" class="w-full h-full object-cover opacity-60 grayscale" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAW7WA4whxen2iLeusTcMm02LgHBuYH8ptt9mq0nVYioQSACCzQernvnYCJt2SjN1FuFl1GvdHTqzE8mT82ryqKnCGprZah0G6NHVBtR2wYLgI87C3VlUlxEosBHS7EjaFiJ-FFnQ_ONAoC-QiULZB0iBeSlJqpEXzdZA3UggdmnFlC3dnNdMRZZG3DDT0nMxvYKAmNGH_8HVvMMzEr3ImGj_cuV4gpijMXuH4bp4aLZMpYZsWXS7AawqrvivnTzWuCQ0CzOueWZ_E"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent"></div>
+<div class="absolute top-1/2 left-1/3 w-3 h-3 bg-secondary-container rounded-full glow-amber animate-ping"></div>
+<div class="absolute bottom-2 left-2 flex items-center gap-sm">
+<span class="material-symbols-outlined text-[14px] text-primary-fixed-dim" data-icon="group">group</span>
+<span class="font-label-caps text-[9px] text-on-surface" data-t="nearby">YAQINDA: 1,240</span>
+</div>
+</div>
+<button class="col-span-1 bg-surface-container-high border border-outline-variant rounded-lg flex flex-col items-center justify-center active:scale-95 transition-transform group" id="voice-toggle">
+<span class="material-symbols-outlined text-primary-fixed-dim mb-xs group-[.off]:text-outline" data-icon="mic">mic</span>
+<span class="font-label-caps text-[8px] text-on-surface-variant" data-t="voice">OVOZ</span>
+<span class="font-label-caps text-[8px] text-primary-fixed-dim group-[.off]:text-outline" data-t="status_on">YONIQ</span>
+</button>
+</div>
+<button class="w-full py-md mb-md bg-primary-container text-on-primary-fixed font-label-caps tracking-widest text-center rounded-sm hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-md" id="report-trigger">
+<span class="material-symbols-outlined" data-icon="add_alert">add_alert</span>
+<span data-t="report_hazard">XAVF HAQIDA XABAR BERISH</span>
+</button>
+</section>
+<!-- SCREEN 2: RADAR (MAP) -->
+<section class="screen-container screen-hidden flex-1 flex flex-col" id="screen-radar">
+<div class="relative w-full h-full bg-[#050505]">
+<div class="absolute inset-0 z-0 opacity-40">
+<img class="w-full h-full object-cover grayscale brightness-[0.2]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBzhFT5YZjXrkrTgBdPqZ94M22F0uSt87UWrsDYJZAovD9xV2ktXnErAnrq2UbXandKegkRJiaNUfQcm5D0BAl2PRgxrWTvljA4E9ifBDG5epc5gVJr4rxG6NkDCDrx1vsvf7zfK0WiLe1Pf8qRpCXZI9vGPOP137r7nlMEqQZCavgdMYvNb4zBs7wHU6ZZSNZ8eXYBhuNlnDwuQbU2Aymb5qDhV_fngLhSiKnn-Chnwy978qx--y1fyBG2ceSeh0CF1sRpKM_Oa4o"/>
+<div class="absolute inset-0" style="background-image: linear-gradient(#1a1a1a 1px, transparent 1px), linear-gradient(90deg, #1a1a1a 1px, transparent 1px); background-size: 40px 40px;"></div>
+</div>
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full border border-primary-fixed-dim/10 pointer-events-none z-10 overflow-hidden">
+<div class="radar-sweep w-full h-full"></div>
+</div>
+<div class="absolute top-4 left-margin z-30 flex flex-col gap-sm">
+<div class="bg-surface-container-lowest/60 backdrop-blur-md border border-outline-variant p-sm flex flex-col items-center">
+<span class="font-label-caps text-label-caps text-primary-fixed-dim uppercase" data-t="bearing_label">YO'NALISH</span>
+<div class="w-12 h-12 flex items-center justify-center border-2 border-outline-variant rounded-full mt-xs">
+<span class="font-data-label text-data-label text-primary">NW</span>
+</div>
+</div>
+</div>
+<div class="absolute top-4 right-margin z-30">
+<div class="bg-surface-container-lowest/60 backdrop-blur-md border border-outline-variant p-sm flex flex-col items-end">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase" data-t="altitude_label">BALANDLIK</span>
+<span class="font-data-display text-data-display text-primary-fixed-dim">142<span class="text-xs">m</span></span>
+</div>
+</div>
+<div class="absolute bottom-24 left-0 right-0 z-40">
+<div class="flex gap-gutter px-margin overflow-x-auto snap-x hide-scrollbar">
+<div class="snap-center shrink-0 w-72 bg-surface-container-low border-t-2 border-primary-fixed-dim p-md flex flex-col gap-sm">
+<div class="flex justify-between items-start">
+<div class="flex items-center gap-xs">
+<span class="material-symbols-outlined text-primary-fixed-dim">videocam</span>
+<span class="font-label-caps text-label-caps text-primary uppercase" data-t="fixed_radar">DOIMIY RADAR</span>
+</div>
+<div class="bg-primary-fixed-dim/20 text-primary-fixed-dim px-xs py-0.5 font-label-caps text-[8px]">98% CONF.</div>
+</div>
+<div class="flex justify-between items-end">
+<div><div class="font-data-display text-data-display text-on-surface">1.2<span class="text-sm">km</span></div><div class="font-label-caps text-[8px] text-on-surface-variant" data-t="distance">MASOFA</div></div>
+<div class="text-right"><div class="font-data-label text-on-surface">02:40</div><div class="font-label-caps text-[8px] text-on-surface-variant" data-t="reported">HISOBOT</div></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- SCREEN 3: HAZARD (SENTINEL) -->
+<section class="screen-container screen-hidden flex-1 flex flex-col px-margin overflow-y-auto space-y-gutter" id="screen-hazard">
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-md mt-md">
+<div class="flex items-center gap-md">
+<div class="w-16 h-16 rounded-lg bg-surface-container-highest border border-primary-fixed-dim/30 overflow-hidden relative">
+<img class="w-full h-full object-cover grayscale brightness-75" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAzSgCD_vi_Zh9Tyt7oMlZ-MdzpUttRmvyAPD-TUhQzSfGBO7ukU2A1d1d2SknsNdm5x-4eb8hFqp6u0S29HkLMgz9ejReX_6VFytdj8f5NSNS9fxzEXtx3lb8MTPuNisGLd_h7C8I9J4hKibLSYUvor-ObII923-O_AK-q-AcoPZJnqZo1FfgO8frTCjeX8JorBOrWqQW6uUK6ezM9zgdX-zJHaLOkGuPnaXsLqLP96t4Ojr_dwYaTSkuWXTBQWQGHSx7djkncjX4"/>
+</div>
+<div class="flex-1">
+<p class="font-label-caps text-label-caps text-on-surface-variant">IDENT: OPERATOR_X</p>
+<h2 class="font-headline-md text-primary" data-t="profile_name">Elita Posboni</h2>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-sm">
+<div class="bg-surface-container border border-outline-variant p-md rounded-xl">
+<span class="font-label-caps text-label-caps text-on-surface-variant block mb-base" data-t="global_nodes">Global Tugunlar</span>
+<span class="font-data-display text-primary">124K</span>
+</div>
+<div class="bg-surface-container border border-outline-variant p-md rounded-xl">
+<span class="font-label-caps text-label-caps text-on-surface-variant block mb-base" data-t="local_sentinels">Mahalliy Posbonlar</span>
+<span class="font-data-display text-secondary">42</span>
+</div>
+</div>
+<div class="space-y-sm">
+<h3 class="font-label-caps text-label-caps text-on-surface-variant uppercase" data-t="intel_stream">Hamjamiyat Ma’lumotlari</h3>
+<div class="space-y-xs pb-10">
+<div class="bg-surface-container-lowest border border-outline-variant p-sm flex items-center gap-md">
+<div class="w-10 h-10 flex items-center justify-center bg-error-container/20 border border-error/30 rounded-lg">
+<span class="material-symbols-outlined text-error">warning</span>
+</div>
+<div class="flex-1">
+<div class="flex justify-between"><p class="font-label-caps text-primary" data-t="mobile_radar">Mobil Radar</p><p class="text-[10px] text-on-surface-variant">2M AGO</p></div>
+<p class="text-[10px] text-on-surface-variant">Interstate 95 - Northbound Sector 4</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- SCREEN 4: SYSTEM (CONFIG) -->
+<section class="screen-container screen-hidden flex-1 flex flex-col px-margin overflow-y-auto space-y-gutter" id="screen-system">
+<div class="bg-surface-container-lowest border border-outline-variant p-md mt-md relative overflow-hidden">
+<div class="absolute top-0 right-0 p-xs bg-primary-fixed-dim text-on-primary font-label-caps text-[8px]" data-t="pro_license">PRO-LITSENZIYA</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant">REGISTRATION_ID</span>
+<span class="font-data-display text-primary-fixed-dim block">NS-8842-X9K</span>
+</div>
+<div class="bg-surface-container border border-outline-variant rounded-sm overflow-hidden">
+<div class="p-sm border-b border-outline-variant font-label-caps text-label-caps text-on-surface-variant" data-t="alerts_calibration">OGOHLANTIRISH_KALIBROVKASI</div>
+<div class="divide-y divide-outline-variant">
+<div class="flex justify-between items-center p-md">
+<div class="flex flex-col"><span data-t="voice_alerts">OVOZLI OGOHLANTIRISHLAR</span><span class="text-[10px] text-on-surface-variant" data-t="voice_alerts_desc">ESHITILADIGAN XAVF BILDIRISHNOMALARI</span></div>
+<button class="w-12 h-6 bg-primary-fixed-dim relative flex items-center px-1 transition-colors" onclick="toggleBtn(this)"><div class="w-4 h-4 bg-on-primary-fixed translate-x-6 transition-transform"></div></button>
+</div>
+<div class="flex justify-between items-center p-md">
+<div class="flex flex-col"><span data-t="stealth_mode">YASHIRIN REJIM</span><span class="text-[10px] text-on-surface-variant" data-t="stealth_mode_desc">TUNGI VAQTDA YORUĞLIKNI KAMAYTIRISH</span></div>
+<button class="w-12 h-6 bg-surface-container-highest relative flex items-center px-1 transition-colors" onclick="toggleBtn(this)"><div class="w-4 h-4 bg-on-surface-variant transition-transform"></div></button>
+</div>
+</div>
+</div>
+<div class="bg-surface-container border border-outline-variant p-md space-y-md">
+<div class="flex justify-between items-center"><h3 class="font-label-caps text-label-caps text-on-surface-variant" data-t="velocity_offset">TEZLIK_FARQI</h3><span class="font-data-display text-primary-fixed-dim text-[18px]" id="offset-val">+2.0 KM/H</span></div>
+<input class="w-full accent-primary-fixed-dim bg-surface-container-highest appearance-none h-1 rounded-full" max="10" min="-10" oninput="document.getElementById('offset-val').innerText = (this.value &gt;= 0 ? '+' : '') + this.value + ' KM/H'" step="0.1" type="range" value="2"/>
+</div>
+<div class="px-md pb-md"><button class="w-full py-md bg-surface-container-high border border-primary-fixed-dim/30 text-primary-fixed-dim font-label-caps text-[12px] rounded-sm flex items-center justify-center gap-md active:scale-95 transition-all" onclick="document.querySelector('[data-target=\'info\']').click()"><span class="material-symbols-outlined text-[18px]">share</span><span data-t="deploy_btn">TIZIMNI TARQATISH</span></button></div></section><section class="screen-container screen-hidden flex-1 flex flex-col px-margin overflow-y-auto space-y-gutter" id="screen-info"><div class="bg-surface-container-low border border-outline-variant rounded-xl p-md mt-md"><h2 class="font-headline-md text-primary mb-md" data-t="admin_title">ADMIN / MA'LUMOT</h2><div class="space-y-md"><div class="bg-surface-container p-md border-l-2 border-primary-fixed-dim"><h3 class="font-label-caps text-primary mb-xs" data-t="share_title">ILOVANI TARQATISH</h3><p class="text-[12px] text-on-surface-variant" data-t="share_desc">Ushbu havolani barcha foydalanuvchilarga yuboring. Tizim markaziy server orqali real vaqt rejimida ma'lumot almashadi.</p></div><div class="bg-surface-container p-md border-l-2 border-secondary-container"><h3 class="font-label-caps text-secondary-container mb-xs" data-t="install_title">ANDROID-GA O'RNATISH</h3><p class="text-[12px] text-on-surface-variant mb-sm" data-t="install_desc">Foydalanuvchilar ilovani asosiy ekranga qo'shishlari mumkin:</p><ol class="list-decimal list-inside text-[10px] text-on-surface space-y-xs font-label-caps"><li>Brauzer menyusini oching (3 nuqta)</li><li data-t="install_step2">'Asosiy ekranga qo'shish' ni tanlang</li><li data-t="install_step3">Ilova ikonasini tasdiqlang</li></ol></div></div></div></section>
+</main>
+<!-- HAZARD REPORT OVERLAY -->
+<div class="fixed inset-0 z-[100] bg-background/95 backdrop-blur-sm flex flex-col justify-end hidden opacity-0 transition-opacity duration-300" id="hazard-overlay">
+<div class="bg-surface-container-lowest border-t border-primary-fixed-dim/50 rounded-t-xl p-margin pb-10 modal-enter">
+<div class="flex justify-between items-center mb-lg">
+<h2 class="font-headline-md text-primary" data-t="report_title">XAVF HAQIDA XABAR BERISH</h2>
+<button class="p-xs bg-surface-container-high rounded-full" id="close-overlay">
+<span class="material-symbols-outlined text-on-surface">close</span>
+</button>
+</div>
+<div class="grid grid-cols-3 gap-sm mb-lg" id="report-options">
+<button class="hazard-opt flex flex-col items-center gap-sm p-md bg-surface-container-low border border-outline-variant rounded-lg active:scale-95 transition-all" data-type="radar">
+<span class="material-symbols-outlined text-secondary-container text-4xl">nest_cam_outdoor</span>
+<span class="font-label-caps text-[10px]" data-t="opt_radar">RADAR</span>
+</button>
+<button class="hazard-opt flex flex-col items-center gap-sm p-md bg-surface-container-low border border-outline-variant rounded-lg active:scale-95 transition-all" data-type="patrol">
+<span class="material-symbols-outlined text-primary-fixed-dim text-4xl">local_police</span>
+<span class="font-label-caps text-[10px]" data-t="opt_patrol">PATRUL</span>
+</button>
+<button class="hazard-opt flex flex-col items-center gap-sm p-md bg-surface-container-low border border-outline-variant rounded-lg active:scale-95 transition-all" data-type="accident">
+<span class="material-symbols-outlined text-error text-4xl">car_crash</span>
+<span class="font-label-caps text-[10px]" data-t="opt_accident">AVARIYA</span>
+</button>
+</div>
+<div class="hidden flex flex-col items-center justify-center py-xl text-center space-y-md" id="success-msg">
+<div class="w-16 h-16 bg-primary-fixed-dim/20 rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined text-primary-fixed-dim text-4xl">check_circle</span>
+</div>
+<div class="space-y-xs">
+<h3 class="font-data-display text-primary-fixed-dim text-xl" data-t="success_label">YUBORILDI</h3>
+<p class="font-label-caps text-on-surface-variant text-[10px]" data-t="success_desc">HAMJAMIYATGA MA'LUMOT YUBORILDI</p>
+</div>
+</div>
+</div>
+</div>
+<!-- BOTTOM NAVIGATION -->
+<nav class="fixed bottom-0 w-full z-[70] bg-background/90 backdrop-blur-xl border-t border-outline-variant flex justify-around items-center px-margin h-16">
+<button class="nav-btn flex flex-col items-center justify-center text-primary-fixed-dim bg-surface-container-highest/50 rounded-xl p-xs ring-1 ring-primary-fixed-dim min-w-[64px] transition-all" data-target="drive">
+<span class="material-symbols-outlined" data-icon="navigation" style="font-variation-settings: 'FILL' 1;">navigation</span>
+<span class="font-label-caps text-label-caps" data-t="nav_drive">HAYDASH</span>
+</button>
+<button class="nav-btn flex flex-col items-center justify-center text-on-surface-variant opacity-60 hover:opacity-100 transition-all min-w-[64px]" data-target="radar">
+<span class="material-symbols-outlined" data-icon="radar">radar</span>
+<span class="font-label-caps text-label-caps" data-t="nav_radar">RADAR</span>
+</button>
+<button class="nav-btn flex flex-col items-center justify-center text-on-surface-variant opacity-60 hover:opacity-100 transition-all min-w-[64px]" data-target="hazard">
+<span class="material-symbols-outlined" data-icon="warning">warning</span>
+<span class="font-label-caps text-label-caps" data-t="nav_hazard">XAVF</span>
+</button>
+<button class="nav-btn flex flex-col items-center justify-center text-on-surface-variant opacity-60 hover:opacity-100 transition-all min-w-[64px]" data-target="system">
+<span class="material-symbols-outlined" data-icon="analytics">analytics</span>
+<span class="font-label-caps text-label-caps" data-t="nav_system">TIZIM</span>
+</button>
+<button class="nav-btn flex flex-col items-center justify-center text-on-surface-variant opacity-60 hover:opacity-100 transition-all min-w-[64px]" data-target="info"><span class="material-symbols-outlined" data-icon="info">info</span><span class="font-label-caps text-label-caps" data-t="nav_info">MA'LUMOT</span></button></nav>
+<script>
+        const i18n = {
+            UZ: {
+                app_title: "NAV-SYNC: FAOL",
+                radar_detected: "RADAR ANIQLANDI",
+                velocity: "TEZLIK / KMH",
+                limit: "CHEKLOV",
+                bearing_label: "YO'NALISH",
+                altitude_label: "BALANDLIK",
+                nearby: "YAQINDA: 1,240",
+                voice: "OVOZ",
+                status_on: "YONIQ",
+                status_off: "O'CHIQ",
+                report_hazard: "XAVF HAQIDA XABAR BERISH",
+                fixed_radar: "DOIMIY RADAR",
+                distance: "MASOFA",
+                reported: "HISOBOT",
+                profile_name: "Elita Posboni",
+                global_nodes: "Global Tugunlar",
+                local_sentinels: "Mahalliy Posbonlar",
+                intel_stream: "Hamjamiyat Ma’lumotlari",
+                mobile_radar: "Mobil Radar",
+                pro_license: "PRO-LITSENZIYA",
+                alerts_calibration: "OGOHLANTIRISH_KALIBROVKASI",
+                voice_alerts: "OVOZLI OGOHLANTIRISHLAR",
+                voice_alerts_desc: "ESHITILADIGAN XAVF BILDIRISHNOMALARI",
+                stealth_mode: "YASHIRIN REJIM",
+                stealth_mode_desc: "TUNGI VAQTDA YORUĞLIKNI KAMAYTIRISH",
+                velocity_offset: "TEZLIK_FARQI",
+                nav_drive: "HAYDASH",
+                nav_radar: "RADAR",
+                nav_hazard: "XAVF",
+                nav_system: "TIZIM",
+                report_title: "XAVF HAQIDA XABAR BERISH",
+                opt_radar: "RADAR",
+                opt_patrol: "PATRUL",
+                opt_accident: "AVARIYA",
+                success_label: "YUBORILDI",
+                success_desc: "HAMJAMIYATGA MA'LUMOT YUBORILDI"
+            },
+            RU: {
+                app_title: "NAV-SYNC: АКТИВЕН",
+                radar_detected: "РАДАР ОБНАРУЖЕН",
+                velocity: "СКОРОСТЬ / КМЧ",
+                limit: "ЛИМИТ",
+                bearing_label: "КУРС",
+                altitude_label: "ВЫСОТА",
+                nearby: "РЯДОМ: 1,240",
+                voice: "ГОЛОС",
+                status_on: "ВКЛ",
+                status_off: "ВЫКЛ",
+                report_hazard: "СООБЩИТЬ ОБ ОПАСНОСТИ",
+                fixed_radar: "ФИКС. РАДАР",
+                distance: "РАССТОЯНИЕ",
+                reported: "ОТЧЕТ",
+                profile_name: "Элитный Страж",
+                global_nodes: "Глобальные Узлы",
+                local_sentinels: "Местные Стражи",
+                intel_stream: "Поток Разведки",
+                mobile_radar: "Мобильный Радар",
+                pro_license: "ПРО-ЛИЦЕНЗИЯ",
+                alerts_calibration: "КАЛИБРОВКА_ОПОВЕЩЕНИЙ",
+                voice_alerts: "ГОЛОСОВЫЕ ОПОВЕЩЕНИЯ",
+                voice_alerts_desc: "ЗВУКОВОЕ УВЕДОМЛЕНИЕ ОБ УГРОЗАХ",
+                stealth_mode: "РЕЖИМ СТЕЛС",
+                stealth_mode_desc: "СНИЖЕНИЕ ЯРКОСТИ ДЛЯ НОЧИ",
+                velocity_offset: "СМЕЩЕНИЕ_СКОРОСТИ",
+                nav_drive: "ПОЕЗДКА",
+                nav_radar: "РАДАР",
+                nav_hazard: "УГРОЗА",
+                nav_system: "СИСТЕМА",
+                report_title: "СООБЩИТЬ ОБ ОПАСНОСТИ",
+                opt_radar: "РАДАР",
+                opt_patrol: "ПАТРУЛЬ",
+                opt_accident: "ДТП",
+                success_label: "ОТПРАВЛЕНО",
+                success_desc: "ДАННЫЕ ОТПРАВЛЕНЫ В СООБЩЕСТВО"
+            },
+            EN: {
+                app_title: "NAV-SYNC: ACTIVE",
+                radar_detected: "RADAR DETECTED",
+                velocity: "VELOCITY / KMH",
+                limit: "LIMIT",
+                bearing_label: "BEARING",
+                altitude_label: "ALTITUDE",
+                nearby: "NEARBY: 1,240",
+                voice: "VOICE",
+                status_on: "ON",
+                status_off: "OFF",
+                report_hazard: "REPORT HAZARD",
+                fixed_radar: "FIXED RADAR",
+                distance: "DISTANCE",
+                reported: "REPORTED",
+                profile_name: "Elite Sentinel",
+                global_nodes: "Global Nodes",
+                local_sentinels: "Local Sentinels",
+                intel_stream: "Community Intel Stream",
+                mobile_radar: "Mobile Radar",
+                pro_license: "PRO-LICENSE",
+                alerts_calibration: "ALERTS_CALIBRATION",
+                voice_alerts: "VOICE ALERTS",
+                voice_alerts_desc: "AUDIBLE THREAT NOTIFICATION",
+                stealth_mode: "STEALTH MODE",
+                stealth_mode_desc: "REDUCE LUMINESCENCE",
+                velocity_offset: "VELOCITY_OFFSET",
+                nav_drive: "DRIVE",
+                nav_radar: "RADAR",
+                nav_hazard: "HAZARD",
+                nav_system: "SYSTEM",
+                report_title: "REPORT HAZARD",
+                opt_radar: "RADAR",
+                opt_patrol: "PATROL",
+                opt_accident: "ACCIDENT",
+                success_label: "SUCCESS",
+                success_desc: "DATA TRANSMITTED TO COMMUNITY"
+            }
+        };
+
+        let currentLang = 'UZ';
+
+        function updateLang(lang) {
+            currentLang = lang;
+            document.querySelectorAll('[data-t]').forEach(el => {
+                const key = el.getAttribute('data-t');
+                if (i18n[lang][key]) el.textContent = i18n[lang][key];
+            });
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.toggle('lang-active', btn.dataset.lang === lang);
+            });
+            // Update current status strings if needed
+            const voiceToggle = document.getElementById('voice-toggle');
+            if(voiceToggle) {
+                const statusSpan = voiceToggle.querySelector('[data-t="status_on"], [data-t="status_off"]');
+                if(statusSpan) {
+                   const isOff = voiceToggle.classList.contains('off');
+                   statusSpan.textContent = i18n[lang][isOff ? 'status_off' : 'status_on'];
+                   statusSpan.setAttribute('data-t', isOff ? 'status_off' : 'status_on');
+                }
+            }
+        }
+
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.onclick = () => updateLang(btn.dataset.lang);
+        });
+
+        // Navigation (SPA Logic)
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.onclick = () => {
+                const target = btn.dataset.target;
+                
+                // Switch Screens
+                document.querySelectorAll('.screen-container').forEach(sc => {
+                    sc.classList.add('screen-hidden');
+                    sc.classList.remove('screen-visible');
+                });
+                const activeScreen = document.getElementById('screen-' + target);
+                activeScreen.classList.remove('screen-hidden');
+                activeScreen.classList.add('screen-visible');
+
+                // Update Nav UI
+                document.querySelectorAll('.nav-btn').forEach(nb => {
+                    nb.classList.remove('text-primary-fixed-dim', 'bg-surface-container-highest/50', 'ring-1', 'ring-primary-fixed-dim');
+                    nb.classList.add('text-on-surface-variant', 'opacity-60');
+                    const icon = nb.querySelector('.material-symbols-outlined');
+                    if (icon) icon.style.variationSettings = "'FILL' 0";
+                });
+                btn.classList.add('text-primary-fixed-dim', 'bg-surface-container-highest/50', 'ring-1', 'ring-primary-fixed-dim');
+                btn.classList.remove('text-on-surface-variant', 'opacity-60');
+                const activeIcon = btn.querySelector('.material-symbols-outlined');
+                if (activeIcon) activeIcon.style.variationSettings = "'FILL' 1";
+            };
+        });
+
+        // Dynamic Speed simulation
+        setInterval(() => {
+            const speedEl = document.getElementById('current-speed');
+            if(!speedEl) return;
+            const jitter = (Math.random() * 4 - 2).toFixed(0);
+            const baseSpeed = 85;
+            const newSpeed = baseSpeed + parseInt(jitter);
+            speedEl.textContent = newSpeed;
+            
+            if (newSpeed > 70) {
+                speedEl.classList.replace('text-primary-fixed-dim', 'text-secondary-container');
+            } else {
+                speedEl.classList.replace('text-secondary-container', 'text-primary-fixed-dim');
+            }
+        }, 1200);
+
+        // Voice Toggle
+        document.getElementById('voice-toggle').onclick = function() {
+            this.classList.toggle('off');
+            const statusLabel = this.querySelector('span:last-child');
+            const isOff = this.classList.contains('off');
+            statusLabel.textContent = i18n[currentLang][isOff ? 'status_off' : 'status_on'];
+            statusLabel.setAttribute('data-t', isOff ? 'status_off' : 'status_on');
+        };
+
+        // Settings Toggle Buttons
+        function toggleBtn(btn) {
+            const circle = btn.querySelector('div');
+            const isActive = circle.classList.contains('translate-x-6');
+            if (isActive) {
+                circle.classList.remove('translate-x-6');
+                btn.classList.replace('bg-primary-fixed-dim', 'bg-surface-container-highest');
+                circle.classList.replace('bg-on-primary-fixed', 'bg-on-surface-variant');
+            } else {
+                circle.classList.add('translate-x-6');
+                btn.classList.replace('bg-surface-container-highest', 'bg-primary-fixed-dim');
+                circle.classList.replace('bg-on-surface-variant', 'bg-on-primary-fixed');
+            }
+        }
+
+        // Hazard Report Modal Logic
+        const overlay = document.getElementById('hazard-overlay');
+        const trigger = document.getElementById('report-trigger');
+        const close = document.getElementById('close-overlay');
+        const optionsArea = document.getElementById('report-options');
+        const successArea = document.getElementById('success-msg');
+
+        trigger.onclick = () => {
+            overlay.classList.remove('hidden');
+            setTimeout(() => overlay.classList.add('opacity-100'), 10);
+            optionsArea.classList.remove('hidden');
+            successArea.classList.add('hidden');
+        };
+
+        close.onclick = () => {
+            overlay.classList.remove('opacity-100');
+            setTimeout(() => overlay.classList.add('hidden'), 300);
+        };
+
+        document.querySelectorAll('.hazard-opt').forEach(opt => {
+            opt.onclick = () => {
+                optionsArea.classList.add('hidden');
+                successArea.classList.remove('hidden');
+                setTimeout(() => {
+                    close.click();
+                }, 1500);
+            };
+        });
+
+        // Initialize defaults
+        updateLang('UZ');
+    </script>
+</body></html>
